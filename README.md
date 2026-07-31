@@ -124,6 +124,27 @@ texto y la tira de comida queda bajo el pliegue (y=788 con viewport 667). El CTA
 accesible por la barra fija, así que no se pierde conversión, pero sí el enganche visual
 que pide el brief. La corrección sería acortar el párrafo del hero de 4 líneas a 2.
 
+## Deploy
+
+- Repo: `github.com/Susano111014/fogon-don-nino-landing`, rama `main`
+- Producción: `https://fogon-don-nino-landing.vercel.app`
+- Un push a `main` dispara el deploy automáticamente
+
+**`vercel.json` declara `framework`, `buildCommand` y `outputDirectory` a propósito.**
+El proyecto se creó con `vercel link`, que **no** corre la detección de framework: quedó
+con preset `Other` y salida `public/`. Un deploy por CLI igual funcionaba, pero un build
+disparado por Git lee la configuración del proyecto, así que habría servido la carpeta
+`public/` cruda en vez del sitio compilado. El proyecto hermano, creado con un `vercel`
+a secas, tomó el preset Astro solo y nunca mostró el problema.
+
+Importa más que de costumbre porque el sentido de conectar Git es un Deploy Hook que
+dispara el dueño desde una planilla, sin nadie mirando el build.
+
+**No agregar claves de comentario a `vercel.json`.** Su esquema declara
+`additionalProperties: false`, así que una clave `"//"` invalida el archivo. `vercel build`
+en local **no** aplica esa validación y pasa igual: el build de la nube falla en 0 ms sin
+mensaje útil. Cualquier explicación va acá, no en el JSON.
+
 ## Estado conocido
 
 `npm audit` reporta vulnerabilidades cuya única corrección disponible es subir a

@@ -1,21 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
 
-  "//": [
-    "Framework and output declared here on purpose, not left to the dashboard.",
-    "",
-    "This project was created with `vercel link`, which does NOT run framework",
-    "detection: it came out as preset 'Other' with output directory 'public'. A",
-    "CLI deploy still worked, but a Git-triggered build reads the PROJECT settings",
-    "— so a push would have served the raw public/ folder instead of the built",
-    "site. The sibling project, created by a plain `vercel` deploy, got the Astro",
-    "preset automatically and never showed the problem.",
-    "",
-    "That failure mode matters more than usual here: the whole point of the Git",
-    "connection is a Deploy Hook the restaurant owner triggers from a spreadsheet,",
-    "with nobody watching the build. Declaring it in the repo makes the build",
-    "deterministic and survives any dashboard state."
-  ],
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
