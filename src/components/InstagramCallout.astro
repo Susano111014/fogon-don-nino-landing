@@ -1,0 +1,56 @@
+---
+import { instagramUrl } from "../config/site";
+import Icon from "./Icon.astro";
+
+/*
+ * A separate band on purpose. This is a FOLLOW cta, not a contact channel, and
+ * the brief forbids blurring the two: someone who wants a table should never end
+ * up on Instagram thinking they booked one.
+ *
+ * Different surface (wood, not charcoal), different button style, no phone number
+ * anywhere near it.
+ *
+ * The link goes to instagram.com, not to an invented @handle. A made-up handle
+ * that turns out to be taken hands traffic and credibility to a stranger.
+ */
+---
+
+<section class="bg-neutral text-neutral-content">
+  <div class="section-shell py-14 sm:py-16">
+    <div class="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
+      <div class="max-w-xl">
+        <p
+          class="font-sans text-xs font-semibold tracking-[0.18em] uppercase opacity-90"
+        >
+          Seguinos
+        </p>
+
+        <h2 class="mt-3 text-2xl leading-tight sm:text-3xl">
+          Todos los días subimos lo que sale de la parrilla.
+        </h2>
+
+        <!-- Cream on wood measures 6.56:1. Nothing here is dimmed below full
+             opacity: on this surface muted cream drops to 3.65:1 and fails. -->
+        <p class="mt-4 leading-relaxed">
+          El plato del día, lo que entró fresco esa mañana y alguna que otra mesa de
+          quince. Es la forma más rápida de ver qué hay hoy sin llamar.
+        </p>
+      </div>
+
+      <a
+        href={instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-lg rounded-field bg-base-100 text-base-content hover:bg-base-200 w-full shrink-0 border-0 md:w-auto"
+      >
+        <Icon
+          name="instagram-logo"
+          class="size-6"
+          washClass="text-accent"
+          lineClass="text-primary"
+        />
+        Ver el Instagram
+      </a>
+    </div>
+  </div>
+</section>

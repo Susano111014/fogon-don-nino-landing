@@ -1,0 +1,189 @@
+---
+import { menu, formatPrice, updatedAtLabel, priceSpan } from "../config/menu";
+import { dishPhotos, dishPhotoCredits, DEMO_MEDIA } from "../config/media";
+import Icon from "./Icon.astro";
+import MediaFrame from "./MediaFrame.astro";
+
+/*
+ * The full card, in HTML. Never a PDF and never a photo of a printed menu —
+ * both destroy SEO, accessibility and legibility on a phone, which is the whole
+ * audience.
+ *
+ * Every number comes from menu.ts through `formatPrice` (Intl). The update date
+ * is on screen and impossible to miss: with Argentine inflation, an undated price
+ * is an argument waiting to happen at the counter.
+ */
+---
+
+<section id="carta" class="section-space">
+  <div class="section-shell">
+    <p class="eyebrow">La carta</p>
+
+    <h2 class="mt-4 text-3xl leading-tight sm:text-4xl">
+      Todo lo que hay, con el precio puesto.
+    </h2>
+
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed">
+      Sin letra chica y sin “consultar disponibilidad”. Lo que está en esta carta es
+      lo que sale de la cocina, de {priceSpan}.
+    </p>
+
+    <!-- The update line sits ABOVE the prices, not buried in a footnote. -->
+    <p
+      class="border-accent/60 bg-base-200 rounded-field mt-6 inline-flex flex-wrap items-center gap-2 border-l-4 px-4 py-2 text-sm"
+    >
+      <Icon name="clock" class="size-4" washClass="text-accent" lineClass="text-primary" />
+      <span class="tnum font-semibold">Precios actualizados al {updatedAtLabel}</span>
+    </p>
+
+    {
+      /*
+        Said before the photos, not after. At 80px the per-image badge MediaFrame
+        normally stamps on would be illegible and would cover the food, so the
+        disclosure moves up here where it can actually be read — and the credits
+        move to the foot of the section.
+      */
+      DEMO_MEDIA && (
+        <p class="mt-3 text-sm opacity-80">
+          Las fotos son imágenes de referencia, no platos de esta casa. Cuatro platos
+          van sin foto porque no hay una imagen honesta disponible.
+        </p>
+      )
+    }
+
+    <div class="mt-12 space-y-14">
+      {
+        menu.map((category) => (
+          <div>
+            <div class="border-base-300 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b pb-3">
+              <h3 class="font-display text-2xl sm:text-3xl">{category.name}</h3>
+              <p class="text-sm opacity-85">{category.blurb}</p>
+            </div>
+
+            <ul class="mt-6 space-y-6" role="list">
+              {category.items.map((item) => {
+                const photo = dishPhotos[item.name];
+                return (
+                  <li
+                    class:list={[
+                      "flex gap-4",
+                      /* The flan is a character in this story, not a line item. */
+                      item.houseProud &&
+                        "border-primary bg-base-200 rounded-box relative border-l-4 p-5 sm:p-6",
+                    ]}
+                  >
+                    {/*
+                      Four dishes have no honest reference photo and render without a
+                      thumbnail — see the note in media.ts. No hatched "foto pendiente"
+                      placeholder here on purpose: repeated four times down the card it
+                      reads as a broken page, when the truth is simply that no picture
+                      of that dish exists to borrow. The price column below stays
+                      right-aligned for every row, which is what keeps the list looking
+                      deliberate rather than ragged.
+
+                      `self-start` on the frame is load-bearing: as a flex child it
+                      inherits `align-items: stretch`, the stretched height beats
+                      `aspect-ratio`, and an 80px-wide square renders as a tall 80x290
+                      strip instead.
+                    */}
+                    {photo && (
+                      <MediaFrame
+                        image={photo}
+                        aspect="aspect-square"
+                        class:list={[
+                          "shrink-0 self-start",
+                          item.houseProud ? "w-24 sm:w-32" : "w-20 sm:w-28",
+                        ]}
+                        useThumb
+                        hideCredit
+                        compact
+                      />
+                    )}
+
+                    <div class="min-w-0 flex-1">
+                      {item.houseProud && (
+                        <p class="eyebrow mb-1 flex items-center gap-2">
+                          <Icon
+                            name="fire"
+                            class="size-4"
+                            washClass="text-accent"
+                            lineClass="text-accent"
+                          />
+                          El orgullo de la casa
+                        </p>
+                      )}
+
+                      {/*
+                        `flex-wrap` plus `ml-auto` on the price, rather than a hard
+                        mobile/desktop split. With an 80px thumbnail only ~243px of a
+                        375px screen is left: "Asado de tira · $ 19.800" fits on one
+                        line, "Milanesa napolitana · $ 16.400" does not. Wrapping lets
+                        each row decide for itself, and `ml-auto` keeps the price on
+                        the right edge either way — which is what makes the four rows
+                        without a thumbnail still look aligned rather than ragged.
+
+                        The dotted leader only appears from `sm`, where there is room
+                        for it. It is drawn with a flex-grow border, not by typing
+                        dots: a run of "." characters gets read out one by one by a
+                        screen reader.
+                      */}
+                      <div class="flex flex-wrap items-baseline gap-x-3">
+                        <h4
+                          class:list={[
+                            "font-display leading-snug",
+                            item.houseProud ? "text-primary text-xl sm:text-2xl" : "text-lg",
+                          ]}
+                        >
+                          {item.name}
+                        </h4>
+
+                        <span
+                          aria-hidden="true"
+                          class="border-base-300 mb-1 hidden min-w-6 grow border-b border-dotted sm:block"
+                        />
+
+                        <span
+                          class:list={[
+                            "tnum ml-auto shrink-0 font-semibold",
+                            item.houseProud ? "text-primary text-xl" : "text-lg",
+                          ]}
+                        >
+                          {formatPrice(item.price)}
+                        </span>
+                      </div>
+
+                      <p class="mt-1 max-w-2xl leading-relaxed opacity-90">
+                        {item.description}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="border-base-300 mt-12 space-y-4 border-t pt-6 text-sm opacity-80">
+      <p>
+        Los precios son de referencia para esta demo y pueden cambiar. Al pedir, vale el
+        precio de la carta del salón.
+      </p>
+
+      {
+        /*
+          The licence condition for every CC BY / CC BY-SA thumbnail above, collected
+          in one place because a per-thumbnail credit is unreadable at 80px. The list
+          is derived from media.ts, so adding a dish photo updates it by itself.
+        */
+        DEMO_MEDIA && (
+          <p>
+            <span class="font-semibold">Fotos de referencia:</span>{" "}
+            {dishPhotoCredits.join(" · ")}. Todas de Wikimedia Commons.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+---
+import { whatsappUrl, hoursSummary } from "../config/site";
+
+/*
+ * Mobile-only reservation bar. `sm:hidden` because from the `sm` breakpoint up the
+ * header's own Reserve button is on screen, and two identical CTAs competing in one
+ * viewport is noise.
+ *
+ * BaseLayout reserves --mobile-cta-h of bottom padding on <body> so this can never
+ * cover the last line of the footer.
+ *
+ * The safe-area padding is not cosmetic. On every iPhone from the X onward the
+ * bottom ~34px of the screen belong to the home indicator, and a bar pinned to
+ * `bottom-0` puts the Reserve button — the primary mobile CTA on a page whose
+ * audience is, per the brief, 100% mobile — right underneath it. `env()` resolves
+ * to 0px on hardware without an inset, so this costs nothing elsewhere.
+ *
+ * --mobile-cta-h in global.css adds the same inset, so the space the layout
+ * reserves keeps matching the height the bar actually renders at.
+ */
+---
+
+<div
+  class="bg-base-200/95 border-base-300 fixed inset-x-0 bottom-0 z-50 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+>
+  <div class="flex items-center gap-3 px-4 py-3">
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-xs font-semibold">{hoursSummary.days}</p>
+      <!-- The closed day rides along even here: this bar is on screen for most of
+           the visit, so it is the cheapest place to repeat it. -->
+      <!-- 0.72rem, not 0.65rem: at 10.4px this was the smallest text on the page,
+           and "lunes cerrado" is the one message the brief says must be impossible
+           to miss. The bar is on screen for most of the visit, so it is also the
+           most-seen instance of it. -->
+      <p class="text-error-content bg-error mt-0.5 inline-block rounded px-1.5 text-[0.72rem] font-bold tracking-wide uppercase">
+        {hoursSummary.closedDay} cerrado
+      </p>
+    </div>
+
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-primary rounded-field shrink-0"
+    >
+      Reservar
+    </a>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+---
+/**
+ * schema.org/Restaurant structured data.
+ *
+ * The cheapest, largest local-SEO win on the page: it is what lets a search
+ * result show the hours, the cuisine and the price band without a click.
+ *
+ * Everything is DERIVED from src/config/site.ts. Nothing is retyped here, so the
+ * markup cannot claim hours the visible table contradicts — and Monday is absent
+ * because `weekHours` says it has no shifts, not because someone remembered to
+ * leave it out.
+ */
+import {
+  restaurant,
+  address,
+  weekHours,
+  mapLinkUrl,
+  instagramUrl,
+} from "../config/site";
+import { menu } from "../config/menu";
+
+const openingHoursSpecification = weekHours
+  .filter((day) => day.shifts.length > 0)
+  .flatMap((day) =>
+    day.shifts.map((shift) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: `https://schema.org/${day.schemaDay}`,
+      opens: shift.opens,
+      closes: shift.closes,
+    })),
+  );
+
+/* A menu section per category, so the card is machine-readable too. Prices go out
+   as plain numbers with an explicit currency, which is what schema.org expects —
+   the formatted string is for humans only. */
+const hasMenuSection = menu.map((category) => ({
+  "@type": "MenuSection",
+  name: category.name,
+  hasMenuItem: category.items.map((item) => ({
+    "@type": "MenuItem",
+    name: item.name,
+    description: item.description,
+    offers: {
+      "@type": "Offer",
+      price: item.price,
+      priceCurrency: "ARS",
+    },
+  })),
+}));
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: restaurant.name,
+  description: `Parrilla de barrio en ${address.neighbourhood}, con más de ${restaurant.yearsInTheBarrio} años en la zona.`,
+  servesCuisine: restaurant.servesCuisine,
+  priceRange: restaurant.priceRange,
+  currenciesAccepted: "ARS",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: address.street,
+    addressLocality: address.neighbourhood,
+    addressRegion: address.cityShort,
+    postalCode: address.postalCode,
+    addressCountry: address.country,
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: address.lat,
+    longitude: address.lng,
+  },
+  hasMap: mapLinkUrl,
+  sameAs: [instagramUrl],
+  openingHoursSpecification,
+  acceptsReservations: true,
+  hasMenu: {
+    "@type": "Menu",
+    name: `Carta de ${restaurant.name}`,
+    inLanguage: "es-AR",
+    hasMenuSection,
+  },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />

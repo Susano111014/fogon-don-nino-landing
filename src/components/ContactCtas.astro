@@ -1,0 +1,83 @@
+---
+import { whatsappUrl, whatsappIsPlatformLink, phone } from "../config/site";
+import Icon from "./Icon.astro";
+
+/*
+ * CTA hierarchy, per the brief:
+ *   WhatsApp  -> primary, alone in its band, highest contrast.
+ *   Instagram -> NOT here. It lives in its own band (InstagramCallout), because
+ *                following is not contacting and the two must not blur together.
+ *
+ * The button opens whatsapp.com rather than a wa.me chat: there is no real
+ * business behind this demo yet, so there is no number to route a reservation to.
+ * Pointing it at a plausible-looking number would put a stranger on the other end.
+ */
+---
+
+<section id="reservar" class="section-space bg-base-200">
+  <div class="section-shell">
+    <div
+      class="bg-base-100 border-base-300 rounded-box relative isolate overflow-hidden border px-6 py-14 text-center sm:px-12 sm:py-20"
+    >
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+        <div
+          class="bg-accent/20 absolute -top-28 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl"
+        >
+        </div>
+      </div>
+
+      <p class="eyebrow">Reservar</p>
+
+      <h2 class="mx-auto mt-4 max-w-2xl text-3xl leading-tight sm:text-4xl lg:text-5xl">
+        Decinos qué día y cuántos son.
+      </h2>
+
+      <p class="mx-auto mt-7 max-w-xl text-lg leading-relaxed opacity-90">
+        Con eso alcanza. Te confirmamos la mesa y, si sos muchos, te preguntamos si
+        querés el sector del fondo. No hay formulario ni hay que dejar una seña.
+      </p>
+
+      <div class="mt-10">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-lg rounded-field w-full px-10 text-base shadow-sm sm:w-auto"
+        >
+          <Icon
+            name="whatsapp-logo"
+            class="size-6"
+            washClass="text-primary-content/40"
+            lineClass="text-primary-content"
+          />
+          Reservar por WhatsApp
+        </a>
+      </div>
+
+      <!-- Real scarcity, in the brief's own words. No countdowns, no "LAST SPOTS". -->
+      <p class="mx-auto mt-6 max-w-md leading-relaxed font-semibold">
+        Los fines de semana conviene reservar: el salón se llena por completo.
+      </p>
+
+      <p class="text-base-content/80 mx-auto mt-8 max-w-md text-sm leading-relaxed">
+        ¿Preferís llamar? El teléfono es <span class="tnum whitespace-nowrap"
+          >{phone.display}</span
+        > <span class="font-semibold">{phone.note}</span>.
+      </p>
+
+      {
+        /*
+         * Visible on the page, not just in a code comment: a visitor who taps the
+         * button deserves to know it opens the platform rather than a chat with the
+         * restaurant. Disappears by itself the day a real number lands in site.ts.
+         */
+        whatsappIsPlatformLink && (
+          <p class="text-base-content/70 mx-auto mt-4 max-w-md text-xs leading-relaxed">
+            Demo: el botón abre el sitio oficial de WhatsApp. Todavía no hay una cuenta
+            del restaurante a la que escribirle.
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+---
+import { restaurant, whatsappUrl } from "../config/site";
+
+/*
+ * Sticky, and short on purpose: on a 375px screen every pixel of header is a
+ * pixel of food the visitor is not looking at. Its height comes from the
+ * --header-h token so the hero can subtract exactly the right amount.
+ */
+const links = [
+  { href: "#carta", label: "La carta" },
+  { href: "#la-casa", label: "La casa" },
+  { href: "#donde-estamos", label: "Dónde estamos" },
+];
+---
+
+<header
+  class="bg-base-100/95 border-base-300 sticky top-0 z-40 min-h-[var(--header-h)] border-b backdrop-blur"
+>
+  <div class="section-shell flex min-h-[var(--header-h)] items-center justify-between gap-4">
+    <!--
+      min-h-11 because the logo is a link: as bare text it measured 16px tall and
+      failed WCAG 2.2 SC 2.5.8 (24x24 minimum). The header is 60px on mobile, so a
+      44px target fits without changing the layout.
+
+      `gap-[0.25em]` is not decorative. Making this an inline-flex turns the text
+      node and the <span> into separate flex items, and the whitespace between flex
+      items is discarded — the logo rendered as "El Fogón deDon Nino". An em-based
+      gap restores the space and scales with the font at the `sm` breakpoint.
+    -->
+    <a
+      href="#inicio"
+      class="font-display inline-flex min-h-11 items-center gap-[0.25em] text-base leading-none font-bold tracking-tight sm:text-lg"
+    >
+      El Fogón de <span class="text-primary">Don Nino</span>
+    </a>
+
+    <nav aria-label="Secciones" class="hidden items-center gap-7 md:flex">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            class="hover:text-primary text-sm font-medium transition-colors"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Hidden on mobile: down there the sticky bottom bar is the reservation CTA,
+         and two of the same button competing on one screen is just noise. -->
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-primary btn-sm rounded-field hidden sm:inline-flex"
+    >
+      Reservar
+    </a>
+  </div>
+
+  <span class="sr-only">{restaurant.tagline}</span>
+</header>

@@ -1,0 +1,6 @@
+# Build artefacts Vercel regenerates in the cloud. No point uploading them.
+# node_modules, .git and .vercel are already in Vercel's own default ignore list,
+# so they are deliberately not repeated here.
+dist/
+.astro/
+*.log

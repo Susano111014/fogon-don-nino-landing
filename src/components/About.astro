@@ -1,0 +1,70 @@
+---
+import { restaurant, address } from "../config/site";
+import { aboutPhoto } from "../config/media";
+import MediaFrame from "./MediaFrame.astro";
+
+/*
+ * This section earns the right to show prices. It comes BEFORE the menu on
+ * purpose: forty years in the barrio is the credential that makes the numbers
+ * further down feel fair instead of arbitrary.
+ *
+ * Tone per the brief: pride, not false modesty. Neighbourhood pride, not flags.
+ */
+---
+
+<section id="la-casa" class="section-space bg-base-200">
+  <div class="section-shell">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="eyebrow">La casa</p>
+
+        <h2 class="mt-4 text-3xl leading-tight sm:text-4xl">
+          Más de {restaurant.yearsInTheBarrio} años en el barrio, en la misma esquina.
+        </h2>
+
+        <div class="mt-6 space-y-5 text-lg leading-relaxed">
+          <p>
+            Don Nino abrió esta parrilla en 1985, sobre {address.street.replace("Av. ", "")},
+            y desde entonces no nos movimos ni un metro. Los que venían de pibes con
+            los padres ahora traen a los hijos. A varios les sabemos el pedido antes
+            de que se sienten.
+          </p>
+
+          <p>
+            No somos una parrilla de autor ni una franquicia. Somos la de la esquina:
+            mesa larga, mantel de papel, la conversación que sigue después del postre
+            y nadie apurándote para levantar la mesa. Acá se come como en casa, con la
+            diferencia de que la parrilla la prendemos nosotros.
+          </p>
+
+          <p>
+            El fuego se hace con leña y carbón, a la vista, sin atajos. Y el flan lo
+            sigue haciendo la misma familia con la misma receta desde el primer día:
+            es el orgullo de la casa y lo defendemos como tal.
+          </p>
+        </div>
+
+        <ul class="mt-8 grid gap-4 sm:grid-cols-3" role="list">
+          {
+            [
+              { figure: `${restaurant.yearsInTheBarrio} años`, detail: "en la misma esquina de Mataderos" },
+              { figure: "1985", detail: "el año que Don Nino prendió el primer fuego" },
+              { figure: "Una receta", detail: "el flan, sin cambiarle nada" },
+            ].map((stat) => (
+              <li class="bg-base-100 border-base-300 rounded-box border p-5">
+                <p class="font-display tnum text-primary text-2xl leading-none">
+                  {stat.figure}
+                </p>
+                <p class="mt-2 text-sm leading-snug opacity-85">{stat.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="lg:col-span-5">
+        <MediaFrame image={aboutPhoto} aspect="aspect-[4/5]" class="w-full" />
+      </div>
+    </div>
+  </div>
+</section>

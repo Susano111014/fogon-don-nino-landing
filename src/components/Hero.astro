@@ -1,0 +1,91 @@
+---
+import { whatsappUrl, hoursSummary, address } from "../config/site";
+import { heroBackdrop } from "../config/media";
+import FeaturedStrip from "./FeaturedStrip.astro";
+import Icon from "./Icon.astro";
+---
+
+<!--
+  The brief's goal for this section: the visitor should be hungry before they have
+  read anything. So the grill photo runs full-bleed behind the words, and the strip
+  of highlights sits directly under them — but the FULL menu is not here. Only
+  enough to hook.
+-->
+<section id="inicio" class="relative isolate overflow-hidden">
+  <!-- Backdrop. The scrim is what makes cream text legible on top of a photo: the
+       type never sits on raw pixels, only on charcoal at 70–100%. -->
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <img
+      src={heroBackdrop.src}
+      alt=""
+      loading="eager"
+      decoding="async"
+      class="h-full w-full object-cover"
+    />
+    <div class="from-base-100 via-base-100/90 to-base-100/75 absolute inset-0 bg-gradient-to-t">
+    </div>
+  </div>
+
+  <div class="section-shell pt-12 pb-8 sm:pt-16 sm:pb-10">
+    <p class="eyebrow flex items-center gap-2">
+      <Icon name="fire" class="size-4" washClass="text-accent" lineClass="text-accent" />
+      Parrilla de barrio · {address.neighbourhood}, {address.cityShort}
+    </p>
+
+    <h1 class="mt-4 text-[clamp(2rem,1.1rem+3.4vw,4rem)] leading-[1.05]">
+      Cuarenta años haciendo el asado del barrio.
+    </h1>
+
+    <p class="mt-5 max-w-2xl text-lg leading-relaxed sm:text-xl">
+      Las brasas se prenden a las once de la mañana y no se apagan hasta que se va el
+      último. Mesa larga, sobremesa sin apuro y el mismo mozo que te atiende desde
+      hace veinte años.
+    </p>
+
+    <!-- Hours up here on purpose: "are they open?" is the question that decides
+         whether the rest of the page matters. -->
+    <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <span class="flex items-center gap-2">
+        <Icon name="clock" class="size-5" washClass="text-accent" lineClass="text-primary" />
+        <span>{hoursSummary.days}, mediodía y noche</span>
+      </span>
+      <!-- Cream on the deep-roast red: 6.15:1. The red is never the text colour. -->
+      <span
+        class="bg-error text-error-content rounded-field px-3 py-1 text-xs font-bold tracking-wide uppercase"
+      >
+        {hoursSummary.closedDay} cerrado
+      </span>
+    </div>
+
+    <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-lg rounded-field w-full px-8 text-base shadow-sm sm:w-auto"
+      >
+        Reservar por WhatsApp
+      </a>
+      <a href="#carta" class="btn btn-ghost btn-lg rounded-field w-full text-base sm:w-auto">
+        Ver la carta
+      </a>
+    </div>
+
+    <!-- Real scarcity, in the brief's own words. Not "¡ÚLTIMOS LUGARES!". -->
+    <p class="mt-4 max-w-md text-sm opacity-85">
+      Los fines de semana conviene reservar: el salón se llena por completo.
+    </p>
+  </div>
+
+  <!--
+    Outside the shell so the strip can reach the screen edge, which is what lets
+    the last card be clipped. Inside `section-shell` it would stop at the padding
+    and the cut would disappear.
+  -->
+  <div class="pb-10 sm:pb-14">
+    <h2 class="section-shell font-display mb-4 text-xl sm:text-2xl">
+      Lo que sale de la parrilla
+    </h2>
+    <FeaturedStrip />
+  </div>
+</section>

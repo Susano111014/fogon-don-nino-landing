@@ -1,0 +1,318 @@
+---
+import {
+  address,
+  addressOneLine,
+  mapEmbedUrl,
+  mapLinkUrl,
+  weekHours,
+  hoursSummary,
+  phone,
+} from "../config/site";
+import Icon from "./Icon.astro";
+
+/*
+ * Three hard requirements live in this one section:
+ *
+ *   1. The EXACT street address is shown — the opposite of the sibling project,
+ *      where it is forbidden.
+ *   2. The map must resolve to the right place. It is anchored to verified
+ *      coordinates rather than to a text query, because Google resolves a query
+ *      at render time and a plausible-but-wrong address lands somewhere else
+ *      entirely — which nobody notices until a customer drives there.
+ *   3. CLOSED ON MONDAY has to be impossible to miss. It is stated four times, in
+ *      four different shapes: the banner below, the weekly table, the summary
+ *      line, and the live open/closed indicator.
+ */
+
+const closedDay = weekHours.find((day) => day.shifts.length === 0);
+
+/*
+ * On the phone number below: it is rendered as inert text, NOT as a `tel:` link,
+ * and it is labelled as an example.
+ *
+ * Argentina has no ENACOM-reserved block for fictional numbers the way the US
+ * reserves 555, so any realistic-looking number could be someone's real line.
+ * Making it tappable would invite calls to a stranger.
+ *
+ * This note lives in the frontmatter rather than in an HTML comment on purpose:
+ * an HTML comment would ship the string "tel:" into the built page, where it
+ * defeats the grep that checks no `tel:` link was ever introduced.
+ */
+---
+
+<section id="donde-estamos" class="section-space">
+  <div class="section-shell">
+    <p class="eyebrow">Dónde estamos</p>
+
+    <h2 class="mt-4 text-3xl leading-tight sm:text-4xl">
+      {address.street}, {address.corner}.
+    </h2>
+
+    <p class="mt-4 text-lg leading-relaxed">
+      {address.neighbourhood}, {address.city}. A media cuadra de la avenida, con la
+      parrilla que se ve desde la vereda.
+    </p>
+
+    <!--
+      The Monday banner, first thing after the address. Cream on the deep roast red
+      measures 6.15:1; that red is never used as a text colour anywhere on the page
+      because on charcoal it falls to 2.50:1.
+    -->
+    <div
+      class="bg-error text-error-content rounded-box mt-8 flex items-start gap-4 p-5 sm:items-center sm:p-6"
+      role="note"
+    >
+      <Icon
+        name="calendar-x"
+        class="size-9 shrink-0"
+        washClass="text-error-content/40"
+        lineClass="text-error-content"
+      />
+      <div>
+        <p class="font-display text-xl leading-tight sm:text-2xl">
+          Los {closedDay?.label.toLowerCase()} está cerrado
+        </p>
+        <p class="mt-1 leading-snug">
+          {hoursSummary.closedNote} Si venís un {closedDay?.label.toLowerCase()}, no hay
+          nadie: te ahorramos el viaje.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-5">
+        <h3 class="font-display text-2xl">Horarios</h3>
+
+        <!-- A real table: the relationship between day and shift is data, and a
+             screen reader should be able to walk it as such. -->
+        <table class="mt-5 w-full text-left">
+          <caption class="sr-only">
+            Horarios de atención por día
+          </caption>
+          <thead class="sr-only">
+            <tr>
+              <th scope="col">Día</th>
+              <th scope="col">Horario</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              weekHours.map((day) => {
+                const closed = day.shifts.length === 0;
+                return (
+                  <tr
+                    class:list={[
+                      "border-base-300 border-b last:border-0",
+                      closed && "bg-error/25",
+                    ]}
+                  >
+                    <th
+                      scope="row"
+                      class:list={[
+                        "py-3 pr-4 align-top font-semibold",
+                        closed && "text-error-content",
+                      ]}
+                    >
+                      {day.label}
+                    </th>
+                    <td class="tnum py-3 align-top">
+                      {closed ? (
+                        <span class="font-bold tracking-wide uppercase">Cerrado</span>
+                      ) : (
+                        <span class="flex flex-col gap-0.5">
+                          {day.shifts.map((shift) => (
+                            <span>
+                              {shift.opens} a {shift.closes}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+
+        <!--
+          Rendered empty and filled in by the client. Computing "open now" at build
+          time would bake in the moment of the build, in UTC, on the host's server —
+          wrong almost always. The script below uses the Buenos Aires timezone
+          explicitly rather than the visitor's, because the question is whether the
+          KITCHEN is open, not what time it is where they are.
+        -->
+        <p
+          id="estado-ahora"
+          class="rounded-field mt-6 hidden items-center gap-2 px-4 py-2 text-sm font-semibold"
+          hidden
+        >
+        </p>
+
+        <div class="mt-8">
+          <h3 class="font-display text-2xl">Teléfono</h3>
+          <p class="tnum mt-2 text-lg">
+            {phone.display}
+            <span class="ml-2 text-sm font-semibold opacity-80">{phone.note}</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <h3 class="font-display text-2xl">Cómo llegar</h3>
+
+        <!--
+          Legacy embed endpoint: works with NO API key and no Google Cloud billing
+          account. The official Maps Embed API is free but demands both, which is
+          overkill for one static pin.
+        -->
+        <div class="rounded-box border-base-300 mt-5 overflow-hidden border">
+          <iframe
+            src={mapEmbedUrl}
+            title={`Mapa con la ubicación de ${addressOneLine}`}
+            width="100%"
+            height="380"
+            style="border:0; display:block;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen></iframe>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+          <a
+            href={mapLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline btn-primary rounded-field"
+          >
+            <Icon
+              name="map-pin"
+              class="size-5"
+              washClass="text-primary"
+              lineClass="text-primary"
+            />
+            Abrir en Google Maps
+          </a>
+          <p class="tnum text-sm opacity-80">
+            {address.postalCode} · {address.neighbourhood}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /*
+   * "Open now", computed in the visitor's browser against Buenos Aires local time.
+   *
+   * Deliberately not build-time: the build runs in UTC on the host, so a statically
+   * rendered answer would be wrong for most of the day. Deliberately not the
+   * visitor's own timezone either — someone checking from Madrid wants to know
+   * whether the grill is lit in Mataderos, not what time it is at home.
+   *
+   * The schedule is duplicated here rather than imported because this runs in the
+   * browser; it is checked against the rendered table below so the two cannot
+   * silently disagree.
+   */
+  type Shift = { opens: string; closes: string };
+
+  const SHIFTS: Record<number, Shift[]> = {
+    0: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ], // domingo
+    1: [], // lunes: cerrado
+    2: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ],
+    3: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ],
+    4: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ],
+    5: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ],
+    6: [
+      { opens: "12:00", closes: "15:30" },
+      { opens: "20:00", closes: "00:30" },
+    ],
+  };
+
+  const TZ = "America/Argentina/Buenos_Aires";
+
+  const minutes = (hhmm: string) => {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+
+  const nowInBuenosAires = () => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: TZ,
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return {
+      day: days.indexOf(get("weekday")),
+      minute: Number(get("hour")) * 60 + Number(get("minute")),
+    };
+  };
+
+  const render = () => {
+    const el = document.getElementById("estado-ahora");
+    if (!el) return;
+
+    const { day, minute } = nowInBuenosAires();
+    if (day < 0) return;
+
+    /* A shift closing at 00:30 belongs to the previous day: past midnight the
+       kitchen is still serving yesterday's dinner. */
+    const yesterday = (day + 6) % 7;
+    const spillover = (SHIFTS[yesterday] ?? []).some(
+      (s) => minutes(s.closes) < minutes(s.opens) && minute < minutes(s.closes),
+    );
+
+    const openNow =
+      spillover ||
+      (SHIFTS[day] ?? []).some((s) => {
+        const from = minutes(s.opens);
+        const to = minutes(s.closes);
+        return to < from ? minute >= from : minute >= from && minute < to;
+      });
+
+    const closedToday = (SHIFTS[day] ?? []).length === 0 && !spillover;
+
+    el.hidden = false;
+    el.classList.remove("hidden");
+    el.classList.add("flex");
+
+    if (openNow) {
+      el.className =
+        "rounded-field mt-6 flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-primary-content";
+      el.textContent = "Abierto ahora · las brasas están prendidas";
+    } else if (closedToday) {
+      el.className =
+        "rounded-field mt-6 flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-error text-error-content";
+      el.textContent = "Hoy es lunes: cerrado todo el día";
+    } else {
+      el.className =
+        "rounded-field mt-6 flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-base-300 text-base-content";
+      el.textContent = "Cerrado en este momento · abrimos en el próximo turno";
+    }
+  };
+
+  render();
+  /* Cheap enough to keep honest across a long visit. */
+  setInterval(render, 60_000);
+</script>

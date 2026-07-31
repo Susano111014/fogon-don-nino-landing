@@ -1,0 +1,218 @@
+/*
+  `source(none)` turns Tailwind's automatic file scanning off and the `@source`
+  below declares the only place class names live.
+
+  Why this is not optional here: automatic detection skips whatever `.gitignore`
+  lists, and Vercel does not upload `.gitignore` — it is on their default ignore
+  list. So the cloud build scans files the local build skips and ships a
+  different, larger stylesheet than the one verified on this machine. Worse, it
+  lets prose files (README.md, CLAUDE.md, public/demo/CREDITS.md) leak stray
+  class names into the production bundle.
+
+  Declaring the source makes both builds byte-identical and independent of git.
+  Inherited from the sibling project, where this was paid for with a real bug.
+*/
+@import "tailwindcss" source(none);
+@source "../**/*.{astro,ts}";
+
+/* Self-hosted variable fonts: no third-party request, no network-dependent FOUT.
+   Bitter is the slab that carries the hand-painted parrilla-sign feel. */
+@import "@fontsource-variable/bitter";
+@import "@fontsource-variable/inter";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+  Theme "fogon" — the fire palette, in OKLCH (never raw hex, per convention).
+
+  Token assignment is driven by MEASURED WCAG contrast, not by which colour looks
+  hottest. The full matrix, computed from the sRGB values before conversion:
+
+                    crema     naranja   brasa
+    carbon  #151210 15.41 ✅  7.43 ✅   4.99 ✅
+    #1E1A17         14.28 ✅  6.88 ✅   4.62 ✅
+    #2A241F         12.66 ✅  6.10 ✅   4.10 ⚠️ large only
+    madera  #6B4A2F  6.56 ✅  3.16 ⚠️   2.12 ❌
+    rojo    #9E2A2B  6.15 ✅  2.97 ❌   1.99 ❌
+
+  Three rules fall out of those numbers, and they are load-bearing:
+
+  1. The deep red #9E2A2B is NEVER text. At 2.50:1 on carbon it fails AA
+     outright — the same trap the sibling project hit with its terracotta
+     (2.49:1). It survives only as a SURFACE, always with cream on top.
+  2. The primary CTA is carbon text on orange (7.43:1). White on ember is
+     3.74:1 and fails at normal size, so it is banned.
+  3. Accent TEXT is orange #F08A24, not ember #E2571E. Ember is for borders,
+     icons and fills.
+*/
+@plugin "daisyui/theme" {
+  name: "fogon";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  /* Charcoal, stepped. The page is dark by design: the food has to glow. */
+  --color-base-100: oklch(18.5% 0.0064 55.96);
+  --color-base-200: oklch(22.13% 0.0085 59.2);
+  --color-base-300: oklch(26.53% 0.0128 62.04);
+
+  /* Plate cream #F2E8DC — 12.66:1 at worst against the three surfaces above. */
+  --color-base-content: oklch(93.56% 0.0194 72.57);
+
+  /* Incandescent orange #F08A24. Content is charcoal, not white: 7.43:1. */
+  --color-primary: oklch(72.88% 0.1618 58.84);
+  --color-primary-content: oklch(18.5% 0.0064 55.96);
+
+  /* Warm wood #6B4A2F for card surfaces. Cream only on top of it (6.56:1). */
+  --color-secondary: oklch(43.89% 0.0604 59.59);
+  --color-secondary-content: oklch(93.56% 0.0194 72.57);
+
+  /* Ember #E2571E — borders, icons, fills. Charcoal on it measures 4.99:1. */
+  --color-accent: oklch(63.3% 0.185 39.74);
+  --color-accent-content: oklch(18.5% 0.0064 55.96);
+
+  /* Wood again, as the neutral band colour — never corporate grey. */
+  --color-neutral: oklch(43.89% 0.0604 59.59);
+  --color-neutral-content: oklch(93.56% 0.0194 72.57);
+
+  --color-info: oklch(72.88% 0.1618 58.84);
+  --color-info-content: oklch(18.5% 0.0064 55.96);
+  --color-success: oklch(60.27% 0.0963 64.17);
+  --color-success-content: oklch(18.5% 0.0064 55.96);
+  --color-warning: oklch(72.88% 0.1618 58.84);
+  --color-warning-content: oklch(18.5% 0.0064 55.96);
+
+  /*
+    Deep roast red #9E2A2B. This is the "closed on Monday" band and nothing else.
+    Cream content is mandatory — see rule 1 above.
+  */
+  --color-error: oklch(46.81% 0.1523 24.87);
+  --color-error-content: oklch(93.56% 0.0194 72.57);
+
+  /* Softer than a dashboard, harder than the sibling's handmade look: this is a
+     printed menu board, not a craft studio. */
+  --radius-selector: 1rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.28125rem;
+
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bitter Variable", ui-serif, Georgia, serif;
+
+  /*
+    Light wood #A9743F. Decoration only — rules, dividers, icon strokes.
+    As TEXT it reaches 4.67:1 on base-100 but only 3.30:1 under cream, so it is
+    deliberately not wired to any content token.
+  */
+  --color-madera-clara: oklch(60.27% 0.0963 64.17);
+}
+
+@layer base {
+  :root {
+    /*
+      Single source for the sticky header's height. The hero subtracts it to fill
+      exactly one screen, and anchors offset by it. SiteHeader enforces it as a
+      min-height so the token and the rendered header cannot drift apart.
+    */
+    --header-h: 3.75rem;
+
+    /*
+      Height of the mobile sticky WhatsApp bar. The page reserves this much
+      bottom padding so the bar never covers the last line of the footer.
+
+      The safe-area term has to be here as well as on the bar itself: the bar pads
+      itself away from the iPhone home indicator, which makes it TALLER, and if the
+      reservation did not grow by the same amount the bar would start eating the
+      footer again on exactly the devices the padding was added to protect.
+      `env()` is 0px where there is no inset, so this is 4.5rem everywhere else.
+    */
+    --mobile-cta-h: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --header-h: 4.5rem;
+      /* The bar is mobile-only, so from `sm` up it reserves nothing. */
+      --mobile-cta-h: 0rem;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Long Spanish words ("recomendaciones", "Bautista") otherwise force
+       horizontal scroll on a 375px phone. */
+    overflow-wrap: break-word;
+  }
+
+  /* Without this the sticky header covers the heading of whatever section the
+     nav just jumped to. */
+  section[id] {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Section rhythm shared by every band of the page. */
+  .section-shell {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .section-space {
+    @apply py-16 sm:py-24;
+  }
+
+  /*
+    Orange, NOT ember — and this is measured, not stylistic.
+
+    Ember #E2571E gives 4.99:1 on flat charcoal, which looks like enough. But the
+    eyebrow also runs over the hero photograph, where the backdrop lifts to about
+    rgb(56,53,54) and the same ember drops to 3.24:1 — a real AA failure at 12px.
+    Orange #F08A24 measures 7.43:1 on charcoal and stays above 4.5:1 everywhere the
+    eyebrow is actually used.
+
+    This is the project's own rule, broken once and caught by measurement: accent
+    TEXT is orange; ember is for borders, icons and fills.
+  */
+  .eyebrow {
+    @apply text-primary font-sans text-xs font-semibold tracking-[0.18em] uppercase;
+  }
+
+  /*
+    Prices and the "40 years" figure. Tabular digits so a column of prices lines
+    up on the decimal instead of wobbling per glyph width.
+  */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

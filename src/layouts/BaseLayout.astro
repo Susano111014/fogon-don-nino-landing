@@ -1,0 +1,44 @@
+---
+import "../styles/global.css";
+import { restaurant } from "../config/site";
+import RestaurantSchema from "../components/RestaurantSchema.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-AR" data-theme="fogon">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Browser UI (address bar, form controls) follows the charcoal theme. -->
+    <meta name="theme-color" content="#151210" />
+
+    <meta property="og:type" content="restaurant.restaurant" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content={restaurant.name} />
+
+    <RestaurantSchema />
+  </head>
+
+  <!--
+    `pb-[var(--mobile-cta-h)]` reserves room for the sticky WhatsApp bar so it
+    cannot cover the last line of the footer. The token collapses to 0 from `sm`
+    up, where the bar is not rendered at all.
+  -->
+  <body
+    class="bg-base-100 text-base-content pb-[var(--mobile-cta-h)] antialiased"
+  >
+    <slot />
+  </body>
+</html>

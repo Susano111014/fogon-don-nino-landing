@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Menu from "../components/Menu.astro";
+import ServiceMethods from "../components/ServiceMethods.astro";
+import LocationHours from "../components/LocationHours.astro";
+import ContactCtas from "../components/ContactCtas.astro";
+import InstagramCallout from "../components/InstagramCallout.astro";
+import StickyMobileCta from "../components/StickyMobileCta.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { DEMO_MEDIA } from "../config/media";
+import { PRICES_ARE_DEMO, updatedAtLabel } from "../config/menu";
+
+/*
+ * Loud on purpose. A deploy that ships reference photography as the house's own
+ * food, or demo prices as the real card, is the failure mode these two flags exist
+ * to prevent — so it must not be possible to build the site without being told.
+ */
+if (import.meta.env.PROD && (DEMO_MEDIA || PRICES_ARE_DEMO)) {
+  console.warn(
+    "\n  [El Fogón de Don Nino] Este build es una DEMO.\n" +
+      (DEMO_MEDIA
+        ? "  · DEMO_MEDIA está en true: las fotos son de terceros, no son platos de la casa.\n"
+        : "") +
+      (PRICES_ARE_DEMO
+        ? `  · PRICES_ARE_DEMO está en true: los precios son valores de referencia al ${updatedAtLabel}, no la carta real.\n`
+        : "") +
+      "  Revisá src/config/media.ts y src/config/menu.ts antes de publicar.\n",
+  );
+}
+---
+
+<BaseLayout
+  title="El Fogón de Don Nino — Parrilla de barrio en Mataderos"
+  description="Cuarenta años haciendo el asado del barrio en Mataderos. Asado, vacío, provoleta, milanesas y el flan casero de la casa. Martes a domingo, mediodía y noche. Lunes cerrado."
+>
+  <SiteHeader />
+
+  {/* Scroll order is the brief's section order, not a rearrangement:
+      hero teaser -> who we are -> the card with prices -> how to eat here ->
+      where and when -> the ask. Trust is built before any number is shown. */}
+  <main>
+    <Hero />
+    <About />
+    <Menu />
+    <ServiceMethods />
+    <LocationHours />
+    <ContactCtas />
+  </main>
+
+  <InstagramCallout />
+  <SiteFooter />
+  <StickyMobileCta />
+</BaseLayout>

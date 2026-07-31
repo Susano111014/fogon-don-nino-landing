@@ -1,0 +1,45 @@
+---
+import { icons, type IconName } from "./icons";
+
+interface Props {
+  name: IconName;
+  /** Sizing and layout classes for the <svg>. */
+  class?: string;
+  /** Colour of the 20% duotone wash. */
+  washClass?: string;
+  /** Colour of the foreground shape. */
+  lineClass?: string;
+}
+
+const {
+  name,
+  class: extraClass = "size-9",
+  washClass = "text-accent",
+  lineClass = "text-primary",
+} = Astro.props;
+
+const icon = icons[name];
+---
+
+<!--
+  Decorative by definition: every icon here sits next to a heading that already
+  carries the meaning, so it stays out of the accessibility tree entirely.
+
+  BOTH groups are filled, not stroked. Phosphor's current duotone assets draw the
+  foreground as compound filled paths with holes — the sibling project's older
+  vendored set used stroke primitives, and copying its `fill="none"
+  stroke-width="16"` treatment here would erase the shape and outline it into a
+  blob instead. The wash keeps the `opacity="0.2"` baked into its own markup, and
+  needs an explicit fill because Phosphor leaves `fill` off and SVG then defaults
+  to black.
+-->
+<svg
+  viewBox="0 0 256 256"
+  class:list={[extraClass]}
+  aria-hidden="true"
+  focusable="false"
+  role="presentation"
+>
+  <g class={washClass} fill="currentColor" set:html={icon.solid} />
+  <g class={lineClass} fill="currentColor" set:html={icon.lines} />
+</svg>

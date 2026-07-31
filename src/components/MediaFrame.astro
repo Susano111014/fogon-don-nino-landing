@@ -1,0 +1,115 @@
+---
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { DEMO_MEDIA, type DemoImage } from "../config/media";
+import FoodPlaceholder from "./FoodPlaceholder.astro";
+
+interface Props {
+  image: DemoImage;
+  /** Tailwind aspect utility, e.g. "aspect-[4/3]". */
+  aspect?: string;
+  /** Extra classes for the frame. */
+  class?: string;
+  /** Drop the corner radius — for frames nested inside an already-rounded parent. */
+  flush?: boolean;
+  /** First viewport image should not be lazy. */
+  eager?: boolean;
+  /** Skip the badge and credit where the frame is too small to read them. */
+  hideCredit?: boolean;
+  /** Small frame: the placeholder drops its explanatory line. */
+  compact?: boolean;
+  /** Darken the photo so text can sit on top of it and still measure AA. */
+  scrim?: boolean;
+  /** Render the 400px menu copy instead of the full-size file. */
+  useThumb?: boolean;
+}
+
+const {
+  image,
+  aspect = "aspect-[4/3]",
+  class: extraClass = "",
+  flush = false,
+  eager = false,
+  hideCredit = false,
+  compact = false,
+  scrim = false,
+  useThumb = false,
+} = Astro.props;
+
+/* Falls back to `src`: the dishes that only ever appear in the menu have no
+   full-size copy, so their `src` already points at the 400px file. */
+const source = useThumb ? (image.thumb ?? image.src) : image.src;
+
+/*
+ * Resolve against public/ at build time. If the download never happened the page
+ * degrades to the explicit placeholder instead of rendering a broken image — a
+ * missing asset must never look like a finished section.
+ */
+const onDisk =
+  source !== null &&
+  existsSync(fileURLToPath(new URL(`../../public${source}`, import.meta.url)));
+
+const showPhoto = DEMO_MEDIA && onDisk;
+/* Single source for the corner treatment: mixing `rounded-*` utilities through
+   the class prop is decided by CSS order, not attribute order. */
+const radius = flush ? "rounded-none" : "rounded-box";
+---
+
+{
+  showPhoto ? (
+    <figure class:list={["relative m-0 overflow-hidden", radius, aspect, extraClass]}>
+      <img
+        src={source}
+        alt={image.alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+
+      {/* Text over a photo is a contrast gamble unless the photo is darkened
+          first. This scrim is what lets cream copy sit on the hero image. */}
+      {scrim && (
+        <span
+          aria-hidden="true"
+          class="from-base-100 via-base-100/70 absolute inset-0 bg-gradient-to-t to-transparent"
+        />
+      )}
+
+      {/* Non-negotiable: every demo photo says so on its face. */}
+      {!hideCredit && (
+        <span class="bg-base-100 text-base-content absolute top-3 left-3 rounded-full px-3 py-1 text-[0.72rem] font-semibold tracking-wide uppercase shadow-sm">
+          Imagen de referencia
+        </span>
+      )}
+
+      {/*
+        Solid bar, not a fade.
+
+        This started as `bg-gradient-to-t from-black/75 to-transparent`, which is
+        the conventional caption treatment and measured 1.01:1 on the provoleta
+        card: at the top of the gradient the scrim is transparent, so white type
+        landed on pale cheese. A credit line is a licence obligation, so it cannot
+        be legible only over dark photos.
+
+        Fully opaque rather than 90%: at 90% the worst case is already bounded
+        (11.8:1 even against a pure white pixel), but the rounded corners of the
+        badge still let photo through inside its box, which makes the measurement
+        ambiguous. Opaque removes the question instead of arguing about it.
+
+        Size raised from 0.6rem (9.6px) to 0.7rem (11.2px). This line is the licence
+        condition for CC BY / CC BY-SA images, not decoration, and it was rendering
+        as the smallest text on the page on the device the brief calls 100% of the
+        use case.
+      */}
+      {image.credit && !hideCredit && (
+        <span class="bg-base-100 text-base-content absolute right-0 bottom-0 left-0 px-3 py-1.5 text-[0.7rem] leading-tight">
+          {image.credit}
+        </span>
+      )}
+    </figure>
+  ) : (
+    <div class:list={[aspect, extraClass]}>
+      <FoodPlaceholder label={image.label} compact={compact || flush} />
+    </div>
+  )
+}

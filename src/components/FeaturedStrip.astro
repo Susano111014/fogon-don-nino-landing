@@ -1,0 +1,244 @@
+---
+/**
+ * Horizontal teaser strip of house highlights.
+ *
+ * NOT a fork of the sibling project's ProjectCarousel.astro. That component shows
+ * ONE full-width slide at a time with arrows, dots, autoplay and a per-slide
+ * caption, driven by ~70 lines of its own JavaScript. This solves the opposite
+ * problem: SEVERAL items visible at once, scroll-snapped, no controls, no
+ * autoplay, ZERO JavaScript — daisyUI's `carousel carousel-center` plus CSS.
+ *
+ * Two rules from the brief are load-bearing here, not decorative:
+ *
+ *   1. Photo and short name only. NO PRICES. A price in the hook triggers
+ *      rational evaluation before appetite shows up.
+ *   2. The last card must be CLIPPED at the screen edge. That cut is the "there
+ *      is more" signal that pushes the scroll down into the full menu, so the
+ *      strip is deliberately built to overflow rather than fit.
+ *
+ * How the clipping is achieved without JS: the card width is a fraction of the
+ * viewport (72% on a phone) that guarantees the next card is always partly
+ * visible, and the strip is NOT wrapped in the page's max-width shell — it runs
+ * to the edge of the screen. On wide screens the fraction shrinks so more cards
+ * fit, but the fraction never divides the width evenly, so something is always cut.
+ */
+import { featuredNames } from "../config/menu";
+import { dishPhotos, stripEndCard } from "../config/media";
+import MediaFrame from "./MediaFrame.astro";
+import Icon from "./Icon.astro";
+
+const cards = featuredNames.map((name) => ({
+  name,
+  image: dishPhotos[name] ?? {
+    src: null,
+    alt: "",
+    credit: "",
+    label: `un plato de ${name.toLowerCase()}`,
+  },
+}));
+---
+
+<div
+  class="carousel carousel-center w-full gap-3 px-5 pb-2 sm:gap-4 sm:px-8"
+  role="group"
+  aria-label="Algunos de los platos de la casa"
+  data-autoplay
+>
+  {
+    cards.map((card, index) => (
+      <article
+        class="carousel-item bg-base-200 border-base-300 rounded-box w-[72%] shrink-0 overflow-hidden border sm:w-[38%] lg:w-[27%] xl:w-[22%]"
+      >
+        <div class="flex h-full w-full flex-col">
+          <MediaFrame
+            image={card.image}
+            aspect="aspect-[4/3]"
+            class="w-full"
+            flush
+            compact
+            eager={index === 0}
+          />
+
+          {/* Name only. The price for this dish lives in the menu section. */}
+          <h3 class="font-display px-4 py-3 text-base leading-tight sm:text-lg">
+            {card.name === "Flan casero con dulce de leche y crema"
+              ? "Flan casero"
+              : card.name}
+          </h3>
+        </div>
+      </article>
+    ))
+  }
+
+  <!--
+    The closing card, and the one the eye catches half-cut at the edge. It is not a
+    dish: it is the door into the full card, which is exactly what the clipped-card
+    mechanism is supposed to make people reach for.
+  -->
+  <a
+    href="#carta"
+    class="carousel-item group border-primary/60 rounded-box relative w-[72%] shrink-0 overflow-hidden border sm:w-[38%] lg:w-[27%] xl:w-[22%]"
+  >
+    <MediaFrame
+      image={stripEndCard}
+      aspect="aspect-[4/3]"
+      class="w-full"
+      flush
+      compact
+      hideCredit
+    />
+
+    <!-- Cream on a charcoal scrim, not on the raw photo: 15.41:1 against the
+         base colour, and the photo cannot push it below that. -->
+    <span
+      class="from-base-100 via-base-100/85 absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-t to-transparent px-4 text-center"
+    >
+      <Icon name="fork-knife" class="size-8" washClass="text-accent" lineClass="text-primary" />
+      <span class="font-display text-base leading-tight sm:text-lg">
+        Ver la carta completa
+      </span>
+      <span class="text-xs opacity-80">con todos los precios</span>
+    </span>
+  </a>
+</div>
+
+<p class="section-shell text-primary mt-3 text-xs font-medium sm:hidden">
+  Deslizá para ver más →
+</p>
+
+<style>
+  /*
+    daisyUI's .carousel already sets scroll-snap-type. Snapping to the START of
+    each card rather than its centre is what keeps the NEXT card reliably clipped
+    at the right edge — `carousel-center` alone would park a card in the middle and
+    cut BOTH neighbours, which reads as sloppy cropping instead of "there is more".
+  */
+  .carousel > .carousel-item {
+    scroll-snap-align: start;
+  }
+
+  /* The strip is the one place on the page where a visible scrollbar is noise:
+     the clipped card and the hint line already say it scrolls. */
+  .carousel {
+    scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+    Autoplay drives the strip by setting scrollLeft. Without this the browser's own
+    smooth-scroll and scroll-snap fight each other on some engines: the snap yanks
+    the track back mid-animation and the strip visibly stutters. Switching to
+    proximity snapping while the script is driving keeps the motion continuous, and
+    the class is removed the moment a finger takes over so manual swiping gets the
+    firm mandatory snap back.
+  */
+  .carousel[data-driving] {
+    scroll-snap-type: x proximity;
+  }
+</style>
+
+<script>
+  /*
+   * Autoplay for the teaser strip.
+   *
+   * ─── This deliberately contradicts CLAUDE.md ──────────────────────────────
+   * The brief rules autoplay out in three separate places:
+   *   line 46 — the strip is "scroll-snap por CSS puro, cero JS"
+   *   line 56 — "sin controles ni autoplay", which is the stated reason NOT to
+   *             reuse the sibling project's ProjectCarousel.astro
+   *   line 63 — rejects ticker/marquee behaviour on accessibility grounds
+   *
+   * It ships anyway as an explicit product decision, taken after the conflict and
+   * its consequences were put in writing. The consequence to be aware of: content
+   * that moves on its own for more than five seconds without a pause mechanism
+   * does not satisfy WCAG 2.2.2 (Pause, Stop, Hide), which is Level A. Every other
+   * part of this page meets AA. Adding a visible pause button would fix it; a
+   * pause button was explicitly declined.
+   * ──────────────────────────────────────────────────────────────────────────
+   *
+   * What is here, and what is deliberately NOT:
+   *   - No arrows, no dots, no pause button. No visible controls of any kind.
+   *   - It yields while a finger is on the strip. That is not a control, it is
+   *     refusing to fight the user mid-swipe.
+   *   - It stops on a hidden tab. On a phone, an invisible animation is battery.
+   *   - It does not start under `prefers-reduced-motion: reduce`. Also not a
+   *     control: an OS-level preference that adds no UI. Kept for vestibular
+   *     safety; removing it is a one-line change.
+   */
+  const STEP_MS = 4000;
+  /** How long autoplay stays out of the way after the user touches the strip. */
+  const RESUME_MS = 6000;
+
+  for (const strip of document.querySelectorAll<HTMLElement>("[data-autoplay]")) {
+    const cards = [...strip.children] as HTMLElement[];
+    if (cards.length < 2) continue;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    let resumeTimer: number | undefined;
+    /* Set while the script is scrolling, so the strip's own scroll events are not
+       mistaken for the user grabbing it. */
+    let driving = false;
+
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const advance = () => {
+      /* Card positions are read fresh every tick: the card width is a percentage
+         of the viewport, so it changes on rotate and on resize. */
+      const left = strip.scrollLeft;
+      const max = strip.scrollWidth - strip.clientWidth;
+
+      /* `- 2` absorbs sub-pixel rounding: at the end of the track scrollLeft often
+         lands a fraction short of max and the strip would sit there forever. */
+      const next = left >= max - 2 ? 0 : (cards.find((card) => card.offsetLeft > left + 2)?.offsetLeft ?? 0) - cards[0].offsetLeft;
+
+      driving = true;
+      strip.setAttribute("data-driving", "");
+      strip.scrollTo({ left: next, behavior: "smooth" });
+
+      /* No scrollend listener: Safari only shipped it recently, and this needs to
+         release the flag on every engine. */
+      window.setTimeout(() => {
+        driving = false;
+        strip.removeAttribute("data-driving");
+      }, 700);
+    };
+
+    const start = () => {
+      stop();
+      if (reduced.matches || document.hidden) return;
+      timer = window.setInterval(advance, STEP_MS);
+    };
+
+    /* A finger on the strip wins outright, and keeps winning for a few seconds
+       after letting go so the strip does not lurch out from under a reader. */
+    const yieldToUser = () => {
+      stop();
+      if (resumeTimer) window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(start, RESUME_MS);
+    };
+
+    strip.addEventListener("pointerdown", yieldToUser, { passive: true });
+    strip.addEventListener("touchstart", yieldToUser, { passive: true });
+    strip.addEventListener("wheel", yieldToUser, { passive: true });
+    /* Keyboard focus counts as reading, not idling. */
+    strip.addEventListener("focusin", yieldToUser);
+    strip.addEventListener(
+      "scroll",
+      () => {
+        if (!driving) yieldToUser();
+      },
+      { passive: true },
+    );
+
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+    reduced.addEventListener("change", start);
+
+    start();
+  }
+</script>

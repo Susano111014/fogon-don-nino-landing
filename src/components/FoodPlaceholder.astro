@@ -1,0 +1,54 @@
+---
+/**
+ * Deliberate stand-in for a photo the restaurant has not provided yet.
+ *
+ * It must never be mistaken for a real plate from this kitchen: no <img>, no
+ * stock photo, no invented dish shot. The diagonal hatch, the camera glyph and
+ * the literal caption all say "pending" at a glance. Replace with a real photo of
+ * the house's own food before publishing.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+  /** Hide the explanatory line when the frame is too small to fit it. */
+  compact?: boolean;
+}
+
+const { label, compact = false } = Astro.props;
+---
+
+<!-- Fills its parent: the caller owns the aspect ratio. -->
+<div
+  role="img"
+  aria-label={`Espacio reservado para una foto de ${label}. Foto real pendiente.`}
+  class="placeholder-frame border-base-300 rounded-box relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden border-2 border-dashed p-4 text-center"
+>
+  <Icon
+    name="camera"
+    class="size-9"
+    washClass="text-base-content/50"
+    lineClass="text-base-content/70"
+  />
+
+  <p class="text-xs font-semibold tracking-wide uppercase opacity-80">Foto pendiente</p>
+  {
+    !compact && (
+      /* "hecha" agrees with "foto", so any grammatical gender of `label` works. */
+      <p class="max-w-[15rem] text-xs leading-snug opacity-70">
+        Acá va una foto real de {label}, hecha en la casa.
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .placeholder-frame {
+    background-color: var(--color-base-200);
+    background-image: repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, var(--color-madera-clara) 30%, transparent) 0 10px,
+      transparent 10px 22px
+    );
+  }
+</style>
