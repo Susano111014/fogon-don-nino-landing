@@ -4,5 +4,8 @@ node_modules/
 *.log
 .DS_Store
 
+# Both already covered the CLI's needs; `vercel link` appended its own copies on
+# top. Deduplicated by hand. `.env*` is what keeps the VERCEL_OIDC_TOKEN that
+# `vercel link` writes into .env.local out of the repo.
 .vercel
 .env*
