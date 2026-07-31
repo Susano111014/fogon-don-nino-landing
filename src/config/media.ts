@@ -52,8 +52,13 @@ export const heroBackdrop: DemoImage = {
 };
 
 /**
- * One photo per dish. Keys match dish names in menu.ts exactly, so a dish without
- * an entry degrades gracefully rather than silently disappearing.
+ * One photo per dish, keyed by the STABLE ID from menu.ts — never by the display
+ * name. The owner edits dish names from the spreadsheet, so a name is not an
+ * identifier: keying on it meant renaming a dish silently cost it its thumbnail.
+ * The ids double as the filenames under public/demo/menu/, so the lookup and the
+ * file on disk cannot drift apart.
+ *
+ * A dish with no entry here degrades to a text-only row rather than disappearing.
  *
  * FOUR DISHES ARE DELIBERATELY ABSENT because Wikimedia Commons has no honest
  * photograph of them, and dressing them up with a picture of something else is
@@ -72,47 +77,47 @@ export const heroBackdrop: DemoImage = {
  * that nothing ever renders would just ship dead bytes.
  */
 export const dishPhotos: Record<string, DemoImage> = {
-  "Asado de tira": {
+  "asado": {
     src: `${DEMO_DIR}/asado.jpg`,
     thumb: `${MENU_DIR}/asado.jpg`,
     alt: "Tira de asado cortada en trozos junto a tres chorizos, sobre una tabla de madera.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 4.0)",
     label: "una tira de asado",
   },
-  "Chorizo criollo": {
+  "chorizo": {
     src: `${DEMO_DIR}/chorizo.jpg`,
     thumb: `${MENU_DIR}/chorizo.jpg`,
     alt: "Cinco chorizos dorados, recién sacados del fuego, apoyados en una tabla de madera.",
     credit: "Foto: Horacio Cambeiro (CC BY 3.0)",
     label: "un chorizo criollo",
   },
-  Morcilla: {
+  "morcilla": {
     src: `${MENU_DIR}/morcilla.jpg`,
     alt: "Chorizos y morcillas sobre la parrilla, con humo saliendo entre las rejas.",
     credit: "Foto: Cesar Pérez (CC BY-SA 4.0)",
     label: "una morcilla a la parrilla",
   },
-  Provoleta: {
+  "provoleta": {
     src: `${DEMO_DIR}/provoleta.jpg`,
     thumb: `${MENU_DIR}/provoleta.jpg`,
     alt: "Rueda de provoleta cubierta de orégano y ají molido, derritiéndose en una sartén de hierro.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 4.0)",
     label: "una provoleta en cazuela",
   },
-  "Milanesa común": {
+  "milanesa-comun": {
     src: `${MENU_DIR}/milanesa-comun.jpg`,
     alt: "Milanesa empanada con papas fritas, servida en un plato sobre un mantel a cuadros.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 3.0)",
     label: "una milanesa con papas fritas",
   },
-  "Milanesa napolitana": {
+  "milanesa-napolitana": {
     src: `${DEMO_DIR}/milanesa.jpg`,
     thumb: `${MENU_DIR}/milanesa-napolitana.jpg`,
     alt: "Milanesa napolitana con jamón, queso derretido y salsa de tomate, con una porción de papas fritas al costado.",
     credit: "Foto: deramaenrama (CC BY 2.0)",
     label: "una milanesa napolitana",
   },
-  "Milanesa a caballo": {
+  "milanesa-caballo": {
     src: `${MENU_DIR}/milanesa-caballo.jpg`,
     /* The card says two eggs; this photo has one, plus melted cheese. The alt
        describes the photo, not the card. */
@@ -120,37 +125,37 @@ export const dishPhotos: Record<string, DemoImage> = {
     credit: "Foto: Horacio Cambeiro (CC BY 4.0)",
     label: "una milanesa a caballo",
   },
-  "Ravioles de verdura y ricota": {
+  "ravioles": {
     src: `${MENU_DIR}/ravioles.jpg`,
     alt: "Ravioles cuadrados con salsa de carne en el centro, en un plato con guarda floreada.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 3.0)",
     label: "unos ravioles con salsa",
   },
-  "Tallarines al tuco": {
+  "tallarines": {
     src: `${MENU_DIR}/tallarines.jpg`,
     alt: "Tallarines con salsa de carne y queso rallado por encima.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 4.0)",
     label: "unos tallarines al tuco",
   },
-  "Ñoquis con estofado": {
+  "noquis": {
     src: `${MENU_DIR}/noquis.jpg`,
     alt: "Ñoquis con salsa de carne y queso rallado, en un plato con guarda floreada.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 4.0)",
     label: "unos ñoquis con estofado",
   },
-  Mixta: {
+  "ensalada-mixta": {
     src: `${MENU_DIR}/ensalada-mixta.jpg`,
     alt: "Lechuga, cebolla en aros y gajos de tomate en un plato rayado.",
     credit: "Foto: Juan Emilio Prades Bel (CC BY-SA 4.0)",
     label: "una ensalada mixta",
   },
-  Rusa: {
+  "ensalada-rusa": {
     src: `${MENU_DIR}/ensalada-rusa.jpg`,
     alt: "Primer plano de ensalada rusa con papa, zanahoria y arvejas.",
     credit: "Foto: Horacio Cambeiro (CC BY-SA 3.0)",
     label: "una ensalada rusa",
   },
-  "Flan casero con dulce de leche y crema": {
+  "flan": {
     src: `${DEMO_DIR}/flan.jpg`,
     thumb: `${MENU_DIR}/flan.jpg`,
     alt: "Porción de flan casero con caramelo y una cucharada de dulce de leche al costado, en un plato blanco.",

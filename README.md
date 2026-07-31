@@ -124,6 +124,51 @@ texto y la tira de comida queda bajo el pliegue (y=788 con viewport 667). El CTA
 accesible por la barra fija, así que no se pierde conversión, pero sí el enganche visual
 que pide el brief. La corrección sería acortar el párrafo del hero de 4 líneas a 2.
 
+## Actualizar precios desde Google Sheets
+
+El dueño edita la planilla y toca **El Fogón → Publicar precios en la web** en el menú de
+Google Sheets. Ese botón llama al deploy hook de Vercel, que arranca un build, y **ese
+build es el que lee la planilla**. Vercel nunca la mira por su cuenta: sin tocar el botón
+(o sin esperar al cron), el sitio no cambia.
+
+La planilla vive en `SHEET_ID` dentro de `src/config/menu-source.ts`, en la pestaña
+`Carta`, con estas columnas:
+
+| id | categoria | plato | precio | descripcion | orgullo |
+|---|---|---|---|---|---|
+| `asado` | `parrilla` | Asado de tira | `19800` | Tira gruesa… | |
+| `flan` | `postres` | Flan casero… | `5400` | El orgullo… | `si` |
+
+Reglas que hay que respetar:
+
+- **`Carta` tiene que ser la PRIMERA pestaña.** gviz ignora en silencio un nombre de hoja
+  que no existe y devuelve la primera, con HTTP 200 — comprobado. Y opensheet directamente
+  no acepta el nombre, solo el índice. Por eso la validación no confía en la dirección: si
+  la fila 1 no empieza con `id, categoria, plato, precio, descripcion`, se rechaza la
+  fuente entera.
+- **La columna `id` no se toca.** Es la clave con la que se buscan las fotos. El `plato`
+  se puede renombrar libremente; el `id`, no. Está protegida con advertencia en la hoja.
+- **El precio va sin puntos ni signos**: `19800`, no `$19.800`. Un `19.800` se rechaza a
+  propósito en vez de "arreglarse": también puede leerse como 19,8, y adivinar mal con
+  plata es el error que todo esto trata de evitar.
+- **Nada más en esa planilla.** El `SHEET_ID` está en un repo público, así que cualquiera
+  puede leerla. Los precios ya son públicos; los costos y los datos de proveedores no.
+
+### Qué pasa si algo falla
+
+```
+1. gviz CSV      →  si falla
+2. opensheet     →  si falla
+3. menu.ts       →  los precios commiteados, y el build GRITA
+```
+
+El escalón 3 **nunca** deja la carta vacía ni con ceros, y **no finge frescura**: la página
+muestra la fecha commiteada, no la de hoy. Un fallback silencioso con fecha de hoy sería
+peor que no tener fecha.
+
+En `astro dev` no se lee la planilla, para no pegarle a Google en cada reinicio. Para
+probar el camino real en local: `READ_MENU_FROM_SHEET=1 npm run build`.
+
 ## Deploy
 
 - Repo: `github.com/Susano111014/fogon-don-nino-landing`, rama `main`

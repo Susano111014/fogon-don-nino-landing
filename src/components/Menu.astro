@@ -1,5 +1,5 @@
 ---
-import { menu, formatPrice, updatedAtLabel, priceSpan } from "../config/menu";
+import { menu, formatPrice, updatedAtLabel, priceSpan } from "../config/menu-source";
 import { dishPhotos, dishPhotoCredits, DEMO_MEDIA } from "../config/media";
 import Icon from "./Icon.astro";
 import MediaFrame from "./MediaFrame.astro";
@@ -62,7 +62,8 @@ import MediaFrame from "./MediaFrame.astro";
 
             <ul class="mt-6 space-y-6" role="list">
               {category.items.map((item) => {
-                const photo = dishPhotos[item.name];
+                /* By id, not by name: the name is owner-editable from the sheet. */
+                const photo = dishPhotos[item.id];
                 return (
                   <li
                     class:list={[

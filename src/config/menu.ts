@@ -46,6 +46,19 @@ export const PRICES_UPDATED_AT = "2026-07-29";
 export const PRICES_ARE_DEMO = true;
 
 export interface MenuItem {
+  /**
+   * Stable key. NOT the display name.
+   *
+   * The owner edits `name` from the spreadsheet, so the name cannot be an
+   * identifier: renaming a dish would silently drop its thumbnail (dishPhotos is
+   * keyed by this) and, for one of the five hero dishes, would fail the build.
+   * The id is what the owner must not touch — column A in the sheet is protected
+   * with a warning for exactly that reason.
+   *
+   * Slugs match the filenames under public/demo/menu/, so the photo lookup and
+   * the asset on disk cannot drift apart.
+   */
+  id: string;
   name: string;
   description: string;
   /** Argentine pesos, integer. Formatted at render time, never here. */
@@ -72,29 +85,34 @@ export const menu: MenuCategory[] = [
     blurb: "Todo sale de las brasas, a la vista, como se hizo siempre.",
     items: [
       {
+        id: "asado",
         name: "Asado de tira",
         description:
           "Tira gruesa, dorada por fuera y jugosa adentro, con el hueso que le da el gusto. Sale cuando está, no cuando la apuran.",
         price: 19_800,
       },
       {
+        id: "vacio",
         name: "Vacío",
         description:
           "Lento sobre la brasa hasta que se corta con el tenedor. Tierno por dentro, con la tapa crocante arriba.",
         price: 22_900,
       },
       {
+        id: "chorizo",
         name: "Chorizo criollo",
         description:
           "Criollo, de carnicería del barrio. Se abre y chilla. Pedilo con pan y no hace falta nada más.",
         price: 5_700,
       },
       {
+        id: "morcilla",
         name: "Morcilla",
         description: "Suave, calentita, para arrancar mientras se hace el resto.",
         price: 4_200,
       },
       {
+        id: "provoleta",
         name: "Provoleta",
         description:
           "En cazuela de hierro, burbujeando, con orégano y un chorro de aceite de oliva. Llega a la mesa todavía sonando.",
@@ -108,18 +126,21 @@ export const menu: MenuCategory[] = [
     blurb: "Finitas, grandes y con papas fritas de verdad, cortadas acá.",
     items: [
       {
+        id: "milanesa-comun",
         name: "Milanesa común",
         description:
           "Pan rallado bien apretado, dorada de los dos lados, con papas fritas recién sacadas.",
         price: 14_200,
       },
       {
+        id: "milanesa-napolitana",
         name: "Milanesa napolitana",
         description:
           "Con jamón, tomate y muzzarella gratinada arriba, que se estira cuando la cortás. Con papas fritas.",
         price: 16_400,
       },
       {
+        id: "milanesa-caballo",
         name: "Milanesa a caballo",
         description:
           "La misma milanesa con dos huevos fritos encima, de yema blanda. Con papas fritas.",
@@ -133,18 +154,21 @@ export const menu: MenuCategory[] = [
     blurb: "Amasadas a la mañana, en la cocina de acá.",
     items: [
       {
+        id: "ravioles",
         name: "Ravioles de verdura y ricota",
         description:
           "Masa finita, relleno que se siente. Con tuco, crema o manteca y salvia, como los quieras.",
         price: 12_800,
       },
       {
+        id: "tallarines",
         name: "Tallarines al tuco",
         description:
           "Tuco de olla, de los que tardan toda la mañana. Con queso rallado a mano arriba.",
         price: 11_900,
       },
       {
+        id: "noquis",
         name: "Ñoquis con estofado",
         description: "Livianos, hechos con papa. El estofado viene con su carne deshilachada.",
         price: 12_400,
@@ -157,16 +181,19 @@ export const menu: MenuCategory[] = [
     blurb: "Para compartir en el medio de la mesa, como corresponde.",
     items: [
       {
+        id: "ensalada-mixta",
         name: "Mixta",
         description: "Lechuga, tomate y cebolla. Fría, cortada al momento.",
         price: 6_400,
       },
       {
+        id: "ensalada-criolla",
         name: "Criolla",
         description: "Tomate, cebolla y morrón en cubitos, con aceite y un poco de vinagre.",
         price: 6_900,
       },
       {
+        id: "ensalada-rusa",
         name: "Rusa",
         description: "Papa, zanahoria y arvejas con mayonesa, bien fría. La de siempre.",
         price: 7_300,
@@ -179,6 +206,7 @@ export const menu: MenuCategory[] = [
     blurb: "Quedate a la sobremesa. Para eso está la mesa larga.",
     items: [
       {
+        id: "flan",
         name: "Flan casero con dulce de leche y crema",
         description:
           "El orgullo de la casa. La misma receta desde el primer día: huevo, leche y caramelo hecho en la olla, con dulce de leche y un copo de crema. Si te vas sin probarlo, volvé.",
@@ -186,11 +214,13 @@ export const menu: MenuCategory[] = [
         houseProud: true,
       },
       {
+        id: "queso-dulce",
         name: "Queso y dulce",
         description: "Queso fresco con dulce de batata o de membrillo. El postre del vigilante.",
         price: 4_900,
       },
       {
+        id: "ensalada-fruta",
         name: "Ensalada de fruta",
         description: "Fruta cortada del día, con jugo de naranja. Liviana después del asado.",
         price: 4_600,
@@ -203,34 +233,53 @@ export const menu: MenuCategory[] = [
  * The hero teaser strip — dishes only, NEVER with prices.
  *
  * A price inside the hook triggers rational evaluation before appetite arrives.
- * Prices belong in the body, once the visitor is already hungry. These names are
- * checked against the categories above so the strip cannot advertise a dish the
- * kitchen does not list.
+ * Prices belong in the body, once the visitor is already hungry.
+ *
+ * BY ID, not by name, and hardcoded on purpose: which dishes lead the page is an
+ * editorial decision, not something the owner changes from a spreadsheet. Keying
+ * by id means renaming "Provoleta" in the sheet does not quietly empty the strip.
  *
  * Five entries, not six: the strip renders these plus one closing card that opens
  * the full menu, which is the card deliberately clipped at the screen edge.
  * Vacío is on the menu but not here — there is no honest reference photograph of
  * that cut available (see media.ts).
  */
-export const featuredNames = [
-  "Asado de tira",
-  "Provoleta",
-  "Chorizo criollo",
-  "Milanesa napolitana",
-  "Flan casero con dulce de leche y crema",
+export const featuredIds = [
+  "asado",
+  "provoleta",
+  "chorizo",
+  "milanesa-napolitana",
+  "flan",
 ] as const;
 
-export type FeaturedName = (typeof featuredNames)[number];
+export type FeaturedId = (typeof featuredIds)[number];
 
-/** Fails the build if the strip and the menu ever fall out of sync. */
-const allItems = menu.flatMap((category) => category.items);
-for (const name of featuredNames) {
-  if (!allItems.some((item) => item.name === name)) {
-    throw new Error(
-      `menu.ts: "${name}" is featured in the hero strip but is not on the menu.`,
-    );
+/**
+ * Guards that run against WHATEVER menu ends up being used — committed data in
+ * development, the spreadsheet in production. Exported so the sheet reader can
+ * validate its own parse before handing the data over.
+ */
+export function assertMenuIsCoherent(categories: MenuCategory[]): void {
+  const items = categories.flatMap((category) => category.items);
+
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (!item.id) throw new Error(`Un plato no tiene id: "${item.name}"`);
+    if (seen.has(item.id)) throw new Error(`Id repetido en la carta: "${item.id}"`);
+    seen.add(item.id);
+  }
+
+  for (const id of featuredIds) {
+    if (!seen.has(id)) {
+      throw new Error(
+        `"${id}" está destacado en el hero pero no aparece en la carta. ` +
+          `Si el plato dejó de existir, saltalo de featuredIds en menu.ts.`,
+      );
+    }
   }
 }
+
+assertMenuIsCoherent(menu);
 
 /**
  * Argentine peso formatting. `Intl` owns the thousands separator and the symbol —
@@ -245,17 +294,10 @@ const priceFormatter = new Intl.NumberFormat("es-AR", {
 
 export const formatPrice = (value: number) => priceFormatter.format(value);
 
-/**
- * Cheapest and dearest thing on the card, as a human string. Derived rather than
- * written down, so it cannot go stale when a price changes.
+/*
+ * `priceSpan` and `updatedAtLabel` used to live here. They moved to
+ * menu-source.ts because both have to be derived from the menu that is ACTUALLY
+ * rendered — computing them from the committed data would print the wrong range
+ * and, worse, a date claiming the prices were reviewed today when the sheet was
+ * never read.
  */
-export const priceSpan = (() => {
-  const prices = allItems.map((item) => item.price);
-  return `${formatPrice(Math.min(...prices))} a ${formatPrice(Math.max(...prices))}`;
-})();
-
-/** DD/MM/AAAA, built from the ISO parts so no timezone can shift the day. */
-export const updatedAtLabel = (() => {
-  const [year, month, day] = PRICES_UPDATED_AT.split("-");
-  return `${day}/${month}/${year}`;
-})();

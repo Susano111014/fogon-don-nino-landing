@@ -22,20 +22,39 @@
  * to the edge of the screen. On wide screens the fraction shrinks so more cards
  * fit, but the fraction never divides the width evenly, so something is always cut.
  */
-import { featuredNames } from "../config/menu";
+import { featuredIds, menu } from "../config/menu-source";
 import { dishPhotos, stripEndCard } from "../config/media";
 import MediaFrame from "./MediaFrame.astro";
 import Icon from "./Icon.astro";
 
-const cards = featuredNames.map((name) => ({
-  name,
-  image: dishPhotos[name] ?? {
-    src: null,
-    alt: "",
-    credit: "",
-    label: `un plato de ${name.toLowerCase()}`,
-  },
-}));
+/*
+ * Resolved from the menu by id, so the labels follow whatever the owner called
+ * each dish in the spreadsheet. `assertMenuIsCoherent` has already guaranteed
+ * every featured id exists, so the lookup cannot come back empty.
+ */
+const byId = new Map(menu.flatMap((category) => category.items).map((i) => [i.id, i]));
+
+/**
+ * Shorter labels for the cards, which are far too narrow for a full dish name.
+ * Keyed by id rather than by name — matching on the full name broke the moment
+ * anyone renamed the dish.
+ */
+const shortLabels: Record<string, string> = {
+  flan: "Flan casero",
+};
+
+const cards = featuredIds.map((id) => {
+  const item = byId.get(id)!;
+  return {
+    label: shortLabels[id] ?? item.name,
+    image: dishPhotos[id] ?? {
+      src: null,
+      alt: "",
+      credit: "",
+      label: `un plato de ${item.name.toLowerCase()}`,
+    },
+  };
+});
 ---
 
 <div
@@ -61,9 +80,7 @@ const cards = featuredNames.map((name) => ({
 
           {/* Name only. The price for this dish lives in the menu section. */}
           <h3 class="font-display px-4 py-3 text-base leading-tight sm:text-lg">
-            {card.name === "Flan casero con dulce de leche y crema"
-              ? "Flan casero"
-              : card.name}
+            {card.label}
           </h3>
         </div>
       </article>
